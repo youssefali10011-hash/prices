@@ -176,7 +176,7 @@ function parseRows(rows){
   const hd=rows[h].map(norm);
   const c={code:find(hd,x=>x.includes('كود')),
     name:find(hd,x=>!x.includes('كود')&&(x.includes('صنف')||x.includes('اسم'))),
-    price:find(hd,x=>x.includes('بيع')),stock:find(hd,x=>x.includes('رصيد')),
+    price:find(hd,x=>x.includes('بيع')||x.includes('مستهلك')||x.includes('سعر')),stock:find(hd,x=>x.includes('رصيد')),
     unit:find(hd,x=>x.includes('وحد')),group:find(hd,x=>x.includes('مجمو')),buy:find(hd,x=>x.includes('شراء'))};
   if(c.price<0&&c.name>=0){const j=c.name+1;if(j<hd.length||rows.slice(h+1,h+6).some(r=>r&&typeof r[j]==='number'))c.price=j}
   if(c.code<0||c.name<0||c.price<0)throw new Error('الأعمدة المطلوبة غير موجودة: كود الصنف، اسم الصنف، آخر سعر بيع.');
