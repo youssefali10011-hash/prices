@@ -20,11 +20,17 @@ h1{font-size:20px;margin:0;font-weight:800}
 .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
 @media(prefers-color-scheme:dark){.btn.primary{color:#06201c}}
 .search{position:relative}
-.search input{width:100%;font:inherit;font-size:18px;padding:14px 48px 14px 44px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+.search input{width:100%;font:inherit;font-size:18px;padding:14px 48px 14px 84px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);outline:none}
 .search input:focus{border-color:var(--brand2)}
 .search input::-webkit-search-cancel-button{display:none}
 .search .ic{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
-.search .x{position:absolute;left:10px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;display:none;padding:4px 8px}
+.search .x{position:absolute;left:44px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;display:none;padding:4px 8px}
+.search .mic{position:absolute;left:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:21px;cursor:pointer;padding:6px 8px;border-radius:50%;line-height:1}
+.search .mic[hidden]{display:none}
+.search .mic.on{background:var(--nobg);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:translateY(-50%) scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.search .mic.on{animation:none}}
+.fz{font-size:13px;font-weight:600;color:var(--mute);margin:14px 2px 8px}
 .notice{background:#fef3c7;color:#78350f;border-bottom:1px solid #f59e0b;text-align:center;font-weight:600;font-size:15px;padding:10px 16px;line-height:1.6}
 @media(prefers-color-scheme:dark){.notice{background:#422006;color:#fde68a;border-color:#b45309}}
 .count{font-size:13px;color:var(--mute);margin-top:8px;min-height:18px}
@@ -33,7 +39,7 @@ main{padding:12px 16px 60px}
 .item .info{flex:1;min-width:0}
 .name{font-weight:600;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
 .sub{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin-top:4px;align-items:center}
-.code{direction:ltr;unicode-bidi:embed;font-family:ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+.code{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
 .stock{padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--okbg);color:var(--ok)}
 .stock.no{background:var(--nobg);color:var(--no)}
 .price{text-align:center;min-width:84px}
@@ -67,6 +73,7 @@ dialog input[type=password]{width:100%;font:inherit;padding:10px;border-radius:1
     <span class="ic">🔍</span>
     <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو الكود أو الباركود..." autofocus>
     <button class="x" id="clr" aria-label="مسح">×</button>
+    <button class="mic" id="mic" type="button" aria-label="بحث بالصوت" title="بحث بالصوت">🎤</button>
   </div>
   <div class="count" id="count"></div>
 </div></header>
@@ -102,31 +109,100 @@ const codeNorm=s=>norm(s).replace(/[^a-z0-9ء-ي]/g,'');
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ---------- index & search ---------- */
+let VOC=[], FUZZ_FROM=-1, FUZZ_TOKS=[];
+const loose=s=>s.replace(/ظ/g,'ض').replace(/ذ/g,'ز').replace(/ث/g,'س').replace(/ص/g,'س').replace(/ط/g,'ت');
 function build(db){
   DB=db;
-  IDX=db.items.map(it=>({n:norm(it[1]),c:codeNorm(it[0])}));
+  IDX=db.items.map(it=>{const n=norm(it[1]);return {n,c:codeNorm(it[0]),w:n.split(' ')}});
+  const s=new Set();for(const x of IDX)for(const w of x.w)if(w.length>=2)s.add(w);
+  VOC=[...s].map(w=>[w,loose(w)]);
   $('#meta').innerHTML='<span>'+db.items.length.toLocaleString('ar-EG')+' صنف</span> &nbsp;|&nbsp; <span>آخر تحديث: '+new Date(db.updated).toLocaleDateString('ar-EG',{dateStyle:'medium'})+'</span>';
   search();
+}
+/* edit distance (with swapped letters counted as 1), gives up beyond max */
+function dist(a,b,max){
+  const la=a.length,lb=b.length; if(Math.abs(la-lb)>max)return max+1;
+  let p2=null,p1=[];for(let j=0;j<=lb;j++)p1.push(j);
+  for(let i=1;i<=la;i++){
+    const cur=[i];let min=i;
+    for(let j=1;j<=lb;j++){
+      let v=Math.min(p1[j]+1,cur[j-1]+1,p1[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);
+      cur.push(v);if(v<min)min=v;
+    }
+    if(min>max)return max+1;
+    p2=p1;p1=cur;
+  }
+  return p1[lb];
+}
+/* all catalogue words that look like the typed word: contains it, sounds like it, or is 1-2 letters away */
+function expand(t){
+  const lt=loose(t),L=t.length,d=L>=7?2:(L>=4?1:0),res=new Map();
+  for(const [w,lw] of VOC){
+    let best=99;
+    if(w.includes(t))best=0;
+    else if(lw.includes(lt))best=0.5;
+    else if(d>0){
+      const x=dist(lt,lw,d); if(x<=d)best=x;
+      if(best===99&&L>=4&&dist(lt,lw.slice(0,lt.length),1)<=1)best=1.5;
+    }
+    if(best<99)res.set(w,best);
+  }
+  return res;
+}
+const isWordTok=t=>t.length>=3&&!/\d/.test(t);
+function fuzzy(toks,seen){
+  const exp=toks.map(t=>isWordTok(t)?expand(t):null),out=[],words=new Set();
+  for(let i=0;i<IDX.length;i++){
+    if(seen.has(i))continue;
+    const {n,w}=IDX[i];let sum=0,ok=true;
+    for(let k=0;k<toks.length;k++){
+      let best=99;
+      if(exp[k]){for(const x of w){const d=exp[k].get(x);if(d!==undefined&&d<best)best=d}}
+      else if(n.includes(toks[k]))best=0;
+      if(best===99){ok=false;break}
+      sum+=best;
+    }
+    if(ok){out.push([200-sum*10,i]);for(const x of w)if(exp.some(e=>e&&e.has(x)))words.add(x)}
+  }
+  out.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+  return {ids:out.slice(0,300).map(x=>x[1]),words:[...words].slice(0,60)};
 }
 function search(){
   const raw=$('#q').value; $('#clr').style.display=raw?'block':'none';
   const q=norm(raw);
+  FUZZ_FROM=-1;
   if(!q){lastRes=[];render('');$('#count').textContent='اكتب للبحث في '+DB.items.length.toLocaleString('ar-EG')+' صنف';return}
   const toks=q.split(' ').filter(Boolean), qc=codeNorm(raw), numeric=/^[a-z0-9]+$/.test(qc)&&/\d/.test(qc);
   const out=[];
   for(let i=0;i<IDX.length;i++){
     const {n,c}=IDX[i]; let sc=0;
-    if(numeric&&c){ if(c===qc)sc=1000; else if(c.endsWith(qc))sc=600; else if(c.startsWith(qc))sc=500; else if(qc.length>=3&&c.includes(qc))sc=300; }
+    if(numeric&&c){
+      if(c===qc)sc=1000;
+      else if(qc.length>=4){ if(c.endsWith(qc))sc=600; else if(c.startsWith(qc))sc=500; else if(qc.length>=5&&c.includes(qc))sc=300; }
+    }
     if(!sc){
       let ok=true,s=0;
-      for(const t of toks){const p=n.indexOf(t); if(p<0){ok=false;break} s+= p===0||n[p-1]===' ' ? 10 : 2; }
+      for(const t of toks){
+        const p=n.indexOf(t);
+        if(p>=0){s+= p===0||n[p-1]===' ' ? 10 : 2; continue}
+        if(/\d/.test(t)&&c){const tc=codeNorm(t); if(tc.length>=4&&c.includes(tc)){s+= c.endsWith(tc)?12:8; continue}}
+        ok=false;break;
+      }
       if(ok){ sc=50+s; if(n.startsWith(q))sc+=40; else if(n.includes(q))sc+=20; }
     }
     if(sc)out.push([sc,i]);
   }
   out.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
-  lastRes=out.map(x=>x[1]);
-  $('#count').textContent=lastRes.length? lastRes.length.toLocaleString('ar-EG')+' نتيجة':'';
+  const exact=out.map(x=>x[1]);
+  lastRes=exact;
+  let note='';
+  if(exact.length<8&&!numeric&&toks.some(isWordTok)){
+    const f=fuzzy(toks,new Set(exact));
+    if(f.ids.length){FUZZ_FROM=exact.length;FUZZ_TOKS=toks.concat(f.words);lastRes=exact.concat(f.ids);
+      note=exact.length?' (منها '+f.ids.length.toLocaleString('ar-EG')+' قريبة من بحثك)':' قريبة من بحثك'}
+  }
+  $('#count').textContent=lastRes.length? lastRes.length.toLocaleString('ar-EG')+' نتيجة'+note:'';
   render(toks);
 }
 function hl(text,toks){
@@ -159,14 +235,29 @@ function render(toks){
 function more(){
   const L=$('#list'); L.querySelector('.more')?.remove();
   const end=Math.min(shown+PAGE,lastRes.length);
-  let h='';for(let k=shown;k<end;k++)h+=row(lastRes[k],curToks);
+  let h='';for(let k=shown;k<end;k++){if(k===FUZZ_FROM)h+='<div class="fz">نتائج قريبة من بحثك</div>';h+=row(lastRes[k],FUZZ_FROM>=0&&k>=FUZZ_FROM?FUZZ_TOKS:curToks)}
   L.insertAdjacentHTML('beforeend',h); shown=end;
   if(shown<lastRes.length){L.insertAdjacentHTML('beforeend',`<button class="btn more">عرض المزيد (${(lastRes.length-shown).toLocaleString('ar-EG')})</button>`);L.querySelector('.more').onclick=more}
 }
 $('#q').addEventListener('input',()=>{cancelAnimationFrame(search.f);search.f=requestAnimationFrame(search)});
 $('#clr').onclick=()=>{$('#q').value='';search();$('#q').focus()};
 $('#list').addEventListener('click',e=>{const c=e.target.closest('.code');if(c){navigator.clipboard?.writeText(c.dataset.c);toast('تم نسخ الكود')}});
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1400)}
+function toast(t,ms=1400){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),ms)}
+
+/* ---------- voice search ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition, PH=$('#q').placeholder;
+let rec=null,listening=false;
+if(!SR){$('#mic').hidden=true}else{
+  $('#mic').onclick=()=>{
+    if(listening){try{rec.stop()}catch(e){}return}
+    rec=new SR();rec.lang='ar-EG';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+    rec.onstart=()=>{listening=true;$('#mic').classList.add('on');$('#q').placeholder='اتكلم دلوقتي...'};
+    rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('#q').value=s.replace(/[.,،؟?!]/g,'').trim();search()};
+    rec.onerror=e=>{const m={'not-allowed':'اسمح للمتصفح يستخدم الميكروفون من الإعدادات','service-not-allowed':'اسمح للمتصفح يستخدم الميكروفون من الإعدادات','no-speech':'مسمعتش صوت، جرّب تاني','network':'البحث بالصوت محتاج إنترنت','audio-capture':'مفيش ميكروفون شغال'};toast(m[e.error]||'تعذّر البحث بالصوت',3000)};
+    rec.onend=()=>{listening=false;$('#mic').classList.remove('on');$('#q').placeholder=PH};
+    try{rec.start()}catch(e){listening=false}
+  };
+}
 
 /* ---------- parsing the uploaded file ---------- */
 function parseRows(rows){
