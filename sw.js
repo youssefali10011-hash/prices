@@ -1,11 +1,9 @@
 /* استعلام الأسعار — service worker
    بيحفظ الصفحة وقائمة الأسعار على الموبايل، وبيجيب الأسعار من النت الأول لو النت موجود. */
 const V = 'prices-v1';
-const CORE = ['./', './index.html', './manifest.json', './shop.json', './data.json', './icons/icon-512.png', './icons/logo.png', './icons/icon-192.png', './icons/maskable-512.png'];
+const CORE = ['./', './index.html', './manifest.json', './shop.json', './notice.json', './data.json', './icons/icon-512.png', './icons/logo.png', './icons/icon-192.png', './icons/maskable-512.png', './icons/favicon.png', './fonts/cairo-arabic.woff2', './fonts/cairo-latin.woff2', './fonts/cairo-latin-ext.woff2'];
 const EXT = [
-  'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
   'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
-  'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap'
 ];
 
 self.addEventListener('install', e => {
