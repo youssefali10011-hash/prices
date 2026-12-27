@@ -190,15 +190,14 @@ function search(){
   for(let i=0;i<IDX.length;i++){
     const {n,c}=IDX[i]; let sc=0;
     if(numeric&&c){
-      if(c===qc)sc=1000;
-      else if(qc.length>=4){ if(c.endsWith(qc))sc=600; else if(c.startsWith(qc))sc=500; else if(qc.length>=5&&c.includes(qc))sc=300; }
+      if(c===qc)sc=1000; else if(c.endsWith(qc))sc=600; else if(c.startsWith(qc))sc=500; else if(qc.length>=3&&c.includes(qc))sc=300;
     }
     if(!sc){
       let ok=true,s=0;
       for(const t of toks){
         const p=n.indexOf(t);
         if(p>=0){s+= p===0||n[p-1]===' ' ? 10 : 2; continue}
-        if(/\d/.test(t)&&c){const tc=codeNorm(t); if(tc.length>=4&&c.includes(tc)){s+= c.endsWith(tc)?12:8; continue}}
+        if(/\d/.test(t)&&c){const tc=codeNorm(t); if(tc.length>=3&&c.includes(tc)){s+= c.endsWith(tc)?12:8; continue}}
         ok=false;break;
       }
       if(ok){ sc=50+s; if(n.startsWith(q))sc+=40; else if(n.includes(q))sc+=20; }
