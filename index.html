@@ -20,13 +20,17 @@ h1{font-size:20px;margin:0;font-weight:800}
 .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
 @media(prefers-color-scheme:dark){.btn.primary{color:#06201c}}
 .search{position:relative}
-.search input{width:100%;font:inherit;font-size:18px;padding:14px 48px 14px 84px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+.search input{width:100%;font:inherit;font-size:18px;padding:14px 48px 14px 122px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);outline:none}
 .search input:focus{border-color:var(--brand2)}
 .search input::-webkit-search-cancel-button{display:none}
 .search .ic{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
-.search .x{position:absolute;left:44px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;display:none;padding:4px 8px}
-.search .mic{position:absolute;left:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:21px;cursor:pointer;padding:6px 8px;border-radius:50%;line-height:1}
+.search .x{position:absolute;left:82px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;display:none;padding:4px 8px}
+.search .mic{position:absolute;left:44px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:21px;cursor:pointer;padding:6px 8px;border-radius:50%;line-height:1}
+.search .cam{position:absolute;left:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:21px;cursor:pointer;padding:6px 8px;line-height:1}
 .search .mic[hidden]{display:none}
+#reader{width:100%;min-height:220px;background:#000;border-radius:12px;overflow:hidden}
+#reader video{width:100%!important;border-radius:12px}
+#scanMsg{text-align:center;margin:10px 0 0;min-height:24px}
 .search .mic.on{background:var(--nobg);animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:translateY(-50%) scale(1.18)}}
 @media(prefers-reduced-motion:reduce){.search .mic.on{animation:none}}
@@ -71,13 +75,21 @@ dialog input[type=password]{width:100%;font:inherit;padding:10px;border-radius:1
   </div>
   <div class="search">
     <span class="ic">🔍</span>
-    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو الكود أو الباركود..." autofocus>
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو الكود..." autofocus>
     <button class="x" id="clr" aria-label="مسح">×</button>
+    <button class="cam" id="cam" type="button" aria-label="مسح الباركود بالكاميرا" title="مسح الباركود">📷</button>
     <button class="mic" id="mic" type="button" aria-label="بحث بالصوت" title="بحث بالصوت">🎤</button>
   </div>
   <div class="count" id="count"></div>
 </div></header>
 <main><div class="wrap" id="list"></div></main>
+
+<dialog id="scanDlg">
+  <h2>مسح الباركود</h2>
+  <div id="reader"></div>
+  <p id="scanMsg"></p>
+  <div class="row"><button class="btn" id="scanClose">إغلاق</button></div>
+</dialog>
 
 <dialog id="dlg">
   <h2>تحديث الأسعار للجميع</h2>
@@ -243,6 +255,49 @@ $('#q').addEventListener('input',()=>{cancelAnimationFrame(search.f);search.f=re
 $('#clr').onclick=()=>{$('#q').value='';search();$('#q').focus()};
 $('#list').addEventListener('click',e=>{const c=e.target.closest('.code');if(c){navigator.clipboard?.writeText(c.dataset.c);toast('تم نسخ الكود')}});
 function toast(t,ms=1400){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),ms)}
+
+/* ---------- barcode scanner (camera) ---------- */
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)});
+async function ensureScanLib(){
+  if(window.Html5Qrcode)return true;
+  for(const u of ['https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js','https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js']){
+    try{await loadScript(u);if(window.Html5Qrcode)return true}catch(e){}
+  }
+  return false;
+}
+let scanner=null,scanning=false;
+async function stopScan(){
+  scanning=false;
+  if(scanner){try{await scanner.stop()}catch(e){} try{scanner.clear()}catch(e){} scanner=null}
+}
+function applyScanned(text){
+  const q=$('#q'); q.value=text; search();
+  if(!lastRes.length){const s=text.replace(/^0+/,''); if(s&&s!==text){q.value=s;search()}}
+  if(!lastRes.length){q.value=text;search();toast('الباركود '+text+' مش موجود في القايمة',3500)}
+}
+function onScan(text){
+  if(!scanning)return; scanning=false;
+  try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+  $('#scanDlg').close(); applyScanned(String(text).trim());
+}
+async function openScan(){
+  const m=$('#scanMsg'); m.textContent='جاري تشغيل الكاميرا...';
+  $('#scanDlg').showModal();
+  if(!await ensureScanLib()){m.textContent='تعذّر تحميل ماسح الباركود. اتأكد من الإنترنت وجرّب تاني.';return}
+  try{
+    const F=window.Html5QrcodeSupportedFormats;
+    scanner=new Html5Qrcode('reader',{formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF],experimentalFeatures:{useBarCodeDetectorIfSupported:true},verbose:false});
+    scanning=true;
+    await scanner.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.max(150,Math.min(320,w-24)),height:130})},onScan,()=>{});
+    m.textContent='وجّه الكاميرا ناحية الباركود';
+  }catch(err){
+    scanning=false; const s=String(err);
+    m.textContent=/NotAllowed|Permission/i.test(s)?'اسمح للمتصفح يستخدم الكاميرا من الإعدادات':/NotFound|Requested device/i.test(s)?'مفيش كاميرا شغالة على الجهاز':'تعذّر تشغيل الكاميرا';
+  }
+}
+$('#cam').onclick=openScan;
+$('#scanClose').onclick=()=>$('#scanDlg').close();
+$('#scanDlg').addEventListener('close',stopScan);
 
 /* ---------- voice search ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition, PH=$('#q').placeholder;
