@@ -148,16 +148,63 @@ html[data-theme="b"] .price small{font-size:11px;font-weight:600;letter-spacing:
 html[data-theme="b"] .code{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-size:12px}
 html[data-theme="b"] .name{font-size:16.5px}
 html[data-theme="b"] .fz{margin-top:18px}
+
+/* ---------- الحاسبة ---------- */
+.calcbtn{font-weight:700;font-size:14px;padding:8px 12px}
+#calcView{padding-bottom:96px;min-height:100vh}
+.calc-head{position:sticky;top:0;z-index:6;background:linear-gradient(160deg,#036a09 0%,#07880f 58%,#0d9c1b 100%);padding:12px 0 10px;box-shadow:0 6px 18px rgba(4,90,10,.22)}
+.calc-head h1{color:#fff;font-size:20px}
+.calc-head .shop-sub{color:#d7f7d9}
+.calc-head .top .btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
+#calcSearch{padding-top:10px}
+#calcSearch .search input{border:0;box-shadow:0 6px 16px rgba(6,40,37,.18)}
+#calcSearch .scanpill{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:14px}
+#ccount{color:#eafcf9;font-size:13.5px}
+#ccount b{color:#fff;font-size:17px}
+#ccount .pill{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff}
+#clist{padding:12px 0 20px}
+.inv-actions{display:flex;gap:8px;padding:12px 0 8px}
+.inv-actions .btn{flex:1}
+#invLines{padding-bottom:20px}
+.iline{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,32,40,.05),0 8px 20px rgba(16,32,40,.05)}
+.il-main{flex:1;min-width:0}
+.il-name{font-weight:600;overflow-wrap:anywhere}
+.il-sub{font-size:13px;color:var(--mute);margin-top:3px}
+.il-tot{font-weight:800;color:var(--brand);font-size:18px;min-width:62px;text-align:left;direction:ltr;flex:none}
+.il-del{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--no);font-size:20px;line-height:1;cursor:pointer;flex:none}
+.inv-empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:34px 16px;line-height:1.9}
+.invbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:12px;background:var(--brand);color:#fff;border:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));font:inherit;cursor:pointer;box-shadow:0 -8px 22px rgba(0,0,0,.18);text-align:right}
+.invbar[hidden]{display:none}
+.ib-tot{display:flex;align-items:baseline;gap:4px}
+.ib-tot b{font-size:23px;font-weight:800}
+.ib-tot small{font-size:12px;opacity:.9}
+.ib-mid{flex:1;display:flex;flex-direction:column;align-items:flex-start;font-size:13px;line-height:1.45;padding-right:4px}
+.ib-hint{opacity:.85;font-size:12px}
+.invbar svg{width:20px;height:20px;flex:none;transform:rotate(180deg)}
+.qtydlg{width:min(94vw,430px)}
+.qtydlg h2{font-size:18px;margin:0 0 4px}
+.qsub{font-size:13px;color:var(--mute);margin:0 0 14px}
+.qty-row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.qbtn{width:58px;height:58px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:26px;font-weight:700;cursor:pointer;flex:none}
+.qwrap{position:relative;flex:1;min-width:0;cursor:text}
+#qVal{width:100%;box-sizing:border-box;text-align:center;font-size:26px;font-weight:800;padding:12px 42px;border-radius:16px;border:2px solid var(--brand2);background:var(--card);color:var(--ink);font-family:inherit;caret-color:var(--brand2);-webkit-appearance:none}
+#qVal:focus{outline:none;box-shadow:0 0 0 3px rgba(0,128,64,.16)}
+.qedit{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);width:21px;height:21px;color:var(--mute);pointer-events:none}
+.qtip{text-align:center;font-size:12.5px;color:var(--mute);margin:0 0 8px}
+body.calc-on .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+.qline{text-align:center;font-size:15px;margin:12px 0;color:var(--mute)}
+.qline b{color:var(--brand);font-size:22px}
 </style>
 </head>
 <body>
 <div class="notice" id="notice" hidden></div>
-<header><div class="wrap">
+<header id="lookupHead"><div class="wrap">
   <div class="top">
     <div class="brand">
       <img id="logo" class="logo" alt="" hidden>
       <div><h1 id="shopName">استعلام الأسعار</h1><div class="shop-sub" id="shopSub" hidden></div><div class="meta" id="meta"></div></div>
     </div>
+    <button class="btn calcbtn" id="calcBtn" type="button">احسب فاتورتك</button>
   </div>
   <div class="search">
     <span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.6 16.6 21 21"/></svg></span>
@@ -169,7 +216,7 @@ html[data-theme="b"] .fz{margin-top:18px}
   <div class="count" id="count"></div>
   <div><span class="offchip" id="offchip" hidden>بدون إنترنت — بتشوف آخر نسخة محفوظة</span></div>
 </div></header>
-<main><div class="wrap" id="list"></div></main>
+<main id="lookupMain"><div class="wrap" id="list"></div></main>
 
 <dialog id="scanDlg">
   <h2>مسح الباركود</h2>
@@ -179,9 +226,55 @@ html[data-theme="b"] .fz{margin-top:18px}
 </dialog>
 
 
+
+<section id="calcView" hidden>
+  <header class="calc-head"><div class="wrap">
+    <div class="top">
+      <div class="brand"><div><h1>احسب فاتورتك</h1><div class="shop-sub" id="calcSub">الصافي</div></div></div>
+      <button class="btn" id="calcBack" type="button">رجوع للأسعار</button>
+    </div>
+    <div id="calcSearch">
+      <div class="search">
+        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.6 16.6 21 21"/></svg></span>
+        <input id="cq" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو الكود...">
+        <button class="x" id="cclr" type="button" aria-label="مسح">×</button>
+      </div>
+      <button class="scanpill" id="ccam" type="button"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>امسح الباركود بالكاميرا</span></button>
+      <div class="count" id="ccount"></div>
+    </div>
+  </div></header>
+  <main class="wrap" id="clist"></main>
+  <main class="wrap" id="calcInv" hidden>
+    <div class="inv-actions">
+      <button class="btn" id="invAdd" type="button">+ إضافة صنف</button>
+      <button class="btn" id="invClear" type="button">مسح الكل</button>
+    </div>
+    <div id="invLines"></div>
+  </main>
+  <button class="invbar" id="invBar" type="button" hidden>
+    <span class="ib-tot"><b id="ibTotal">0</b><small>ج.م</small></span>
+    <span class="ib-mid"><span id="ibCount">٠ أصناف</span><span class="ib-hint" id="ibHint">عرض الفاتورة</span></span>
+    <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+</section>
+
+<dialog id="qtyDlg" class="qtydlg">
+  <h2 id="qName">—</h2>
+  <p class="qsub" id="qUnit">—</p>
+  <div class="qty-row">
+    <button class="qbtn" id="qMinus" type="button" aria-label="ناقص">−</button>
+    <div class="qwrap" id="qWrap">
+      <input id="qVal" type="text" inputmode="decimal" dir="ltr" value="1" autocomplete="off" aria-label="الكمية أو الوزن">
+      <svg class="qedit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 15h8"/></svg>
+    </div>
+    <button class="qbtn" id="qPlus" type="button" aria-label="زائد">+</button>
+  </div>
+  <p class="qtip">اضغط على الرقم لتكتب الكمية أو الوزن بنفسك</p>
+  <div class="qline">إجمالي السطر: <b id="qLine">0</b> ج.م</div>
+  <div class="row"><button class="btn primary" id="qAdd" type="button">إضافة للفاتورة</button><button class="btn" id="qCancel" type="button">إلغاء</button></div>
+</dialog>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <script>
 /* ==========================================================================
@@ -244,7 +337,7 @@ function build(db) {
     const g = DUPG.get(k); if (g) g.push(i); else DUPG.set(k, [i]);
   }
   $('#meta').innerHTML = '<span>' + db.items.length.toLocaleString('ar-EG') + ' صنف</span>' +
-    (db.updated ? ' &nbsp;·&nbsp; <span>آخر تحديث: ' + new Date(db.updated).toLocaleDateString('ar-EG', { dateStyle: 'medium' }) + '</span>' : '');
+    (db.updated ? ' · <span>' + new Date(db.updated).toLocaleDateString('ar-EG', { dateStyle: 'short' }) + '</span>' : '');
   search();
 }
 function dist(a, b, max) {
@@ -303,40 +396,46 @@ function setCount(n, fuzzyN) {
   if (fuzzyN) h += ' <span class="pill">منها ' + fuzzyN.toLocaleString('ar-EG') + ' قريبة من بحثك</span>';
   el.innerHTML = h;
 }
-function search() {
-  const raw = $('#q').value; $('#clr').style.display = raw ? 'block' : 'none';
-  const q = norm(raw); FUZZ_FROM = -1; exactDup = null;
-  if (!q) { lastRes = []; render(''); setCount(null); return; }
+function computeResults(raw) {
+  const q = norm(raw);
+  const out = { q, toks: [], ids: [], fuzzyFrom: -1, fuzzyToks: [], exactDup: null, fuzzyCount: 0 };
+  if (!q) return out;
   const toks = q.split(' ').filter(Boolean), qc = codeNorm(raw), numeric = /^[a-z0-9]+$/.test(qc) && /\d/.test(qc);
-  const out = [];
+  const res = [];
   for (let i = 0; i < IDX.length; i++) {
     const { n, c } = IDX[i]; let sc = 0;
     if (numeric && c) {
       if (c === qc) sc = 1000; else if (c.endsWith(qc)) sc = 600; else if (c.startsWith(qc)) sc = 500; else if (qc.length >= 3 && c.includes(qc)) sc = 300;
     }
     if (!sc) {
-      let ok = true, s = 0;
+      let ok = true, s2 = 0;
       for (const t of toks) {
-        const p = n.indexOf(t);
-        if (p >= 0) { s += p === 0 || n[p - 1] === ' ' ? 10 : 2; continue; }
-        if (/\d/.test(t) && c) { const tc = codeNorm(t); if (tc.length >= 3 && c.includes(tc)) { s += c.endsWith(tc) ? 12 : 8; continue; } }
+        const p2 = n.indexOf(t);
+        if (p2 >= 0) { s2 += p2 === 0 || n[p2 - 1] === ' ' ? 10 : 2; continue; }
+        if (/\d/.test(t) && c) { const tc = codeNorm(t); if (tc.length >= 3 && c.includes(tc)) { s2 += c.endsWith(tc) ? 12 : 8; continue; } }
         ok = false; break;
       }
-      if (ok) { sc = 50 + s; if (n.startsWith(q)) sc += 40; else if (n.includes(q)) sc += 20; }
+      if (ok) { sc = 50 + s2; if (n.startsWith(q)) sc += 40; else if (n.includes(q)) sc += 20; }
     }
-    if (sc) out.push([sc, i]);
+    if (sc) res.push([sc, i]);
   }
-  out.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-  const exact = out.map(x => x[1]);
-  lastRes = exact;
-  if (numeric) { const g = DUPG.get(qc); if (g && g.length > 1) exactDup = g; }
-  let fz = 0;
+  res.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  const exact = res.map(x => x[1]);
+  out.ids = exact; out.toks = toks;
+  if (numeric) { const g = DUPG.get(qc); if (g && g.length > 1) out.exactDup = g; }
   if (exact.length < 8 && !numeric && toks.some(isWordTok)) {
     const f = fuzzy(toks, new Set(exact));
-    if (f.ids.length) { FUZZ_FROM = exact.length; FUZZ_TOKS = toks.concat(f.words); lastRes = exact.concat(f.ids); fz = f.ids.length; }
+    if (f.ids.length) { out.fuzzyFrom = exact.length; out.fuzzyToks = toks.concat(f.words); out.ids = exact.concat(f.ids); out.fuzzyCount = f.ids.length; }
   }
-  setCount(lastRes.length, fz);
-  render(toks);
+  return out;
+}
+function search() {
+  const raw = $('#q').value; $('#clr').style.display = raw ? 'block' : 'none';
+  const r = computeResults(raw);
+  lastRes = r.ids; FUZZ_FROM = r.fuzzyFrom; FUZZ_TOKS = r.fuzzyToks; exactDup = r.exactDup;
+  if (!r.q) { render(''); setCount(null); return; }
+  setCount(lastRes.length, r.fuzzyCount);
+  render(r.toks);
 }
 function hl(text, toks) {
   const t = String(text == null ? '' : text);
@@ -366,24 +465,24 @@ function row(i, toks) {
     const names = new Set(g.map(k => norm(DB.items[k][1])));
     dup = `<span class="dupbadge" title="الكود ده متسجل على أكتر من صنف">${names.size > 1 ? 'كود مشترك' : 'متكرر'}</span>`;
   }
-  return `<div class="item"><div class="info"><div class="name">${hl(it[1], toks)}</div>
+  return `<div class="item" data-i="${i}"><div class="info"><div class="name">${hl(it[1], toks)}</div>
    <div class="sub"><span class="code" data-c="${esc(it[0])}" title="اضغط للنسخ">${esc(it[0])}</span>${dup}${stock}</div></div>
    <div class="price"><b>${fmt(it[2])}</b><small>ج.م</small></div></div>`;
 }
 let curToks = '';
-function dupBanner() {
-  if (!exactDup) return '';
-  const names = exactDup.map(k => DB.items[k][1]).filter((v, i, a) => a.indexOf(v) === i);
+function dupBannerHtml(g) {
+  if (!g) return '';
+  const names = g.map(k => DB.items[k][1]).filter((v, i2, a) => a.indexOf(v) === i2);
   const same = new Set(names.map(norm)).size === 1;
   return `<div class="banner">${same
-    ? 'الكود ده متكرر في القايمة ' + exactDup.length.toLocaleString('ar-EG') + ' مرات بنفس الاسم — السعر واحد.'
+    ? 'الكود ده متكرر في القايمة ' + g.length.toLocaleString('ar-EG') + ' مرات بنفس الاسم — السعر واحد.'
     : 'الكود ده متسجل على ' + names.length.toLocaleString('ar-EG') + ' أصناف مختلفة، فالسعر ممكن يكون مش بتاع الصنف اللي قدامك:<br><b>' + names.map(esc).join('</b> — <b>') + '</b>'}</div>`;
 }
 function render(toks) {
   curToks = toks; shown = 0; const L = $('#list'); L.innerHTML = '';
   if (toks === '') { L.innerHTML = '<div class="empty">ابدأ الكتابة للاستعلام عن السعر</div>'; return; }
   if (!lastRes.length) { L.innerHTML = '<div class="empty">لا توجد نتائج</div>'; return; }
-  if (exactDup) L.insertAdjacentHTML('beforeend', dupBanner());
+  if (exactDup) L.insertAdjacentHTML('beforeend', dupBannerHtml(exactDup));
   more();
 }
 function more() {
@@ -415,10 +514,15 @@ async function ensureScanLib() {
 }
 let scanner = null, scanning = false;
 async function stopScan() { scanning = false; if (scanner) { try { await scanner.stop(); } catch (e) { } try { scanner.clear(); } catch (e) { } scanner = null; } }
+let scanUse = 'main';
 function applyScanned(text) {
-  const q = $('#q'); q.value = text; search();
-  if (!lastRes.length) { const s = text.replace(/^0+/, ''); if (s && s !== text) { q.value = s; search(); } }
-  if (!lastRes.length) { q.value = text; search(); toast('الباركود ' + text + ' مش موجود في القايمة', 3500); }
+  const sel = scanUse === 'calc' ? '#cq' : '#q';
+  const run = scanUse === 'calc' ? csearch : search;
+  const len = () => (scanUse === 'calc' ? cRes.length : lastRes.length);
+  const q = $(sel);
+  q.value = text; run();
+  if (!len()) { const s2 = text.replace(/^0+/, ''); if (s2 && s2 !== text) { q.value = s2; run(); } }
+  if (!len()) { q.value = text; run(); toast('الباركود ' + text + ' مش موجود في القايمة', 3500); }
 }
 function onScan(text) {
   if (!scanning) return; scanning = false;
@@ -440,7 +544,7 @@ async function openScan() {
     m.textContent = /NotAllowed|Permission/i.test(s) ? 'اسمح للمتصفح يستخدم الكاميرا من الإعدادات' : /NotFound|Requested device/i.test(s) ? 'مفيش كاميرا شغالة على الجهاز' : 'تعذّر تشغيل الكاميرا';
   }
 }
-$('#cam2').onclick = openScan;
+$('#cam2').onclick = () => { scanUse = 'main'; openScan(); };
 $('#scanClose').onclick = () => $('#scanDlg').close();
 $('#scanDlg').addEventListener('close', stopScan);
 
@@ -545,6 +649,208 @@ if ('serviceWorker' in navigator) {
   rememberVersion(db);
   try { const r = await fetch('./notice.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) { const n = await r.json(); if (n.show && n.text) { $('#notice').textContent = '⚠️ ' + n.text; $('#notice').hidden = false; } } } catch (e) { }
 })();
+/* ================= احسب فاتورتك (الحاسبة) ================= */
+const CART = [];                 /* سطور الفاتورة: {key,name,price,qty,cents} */
+let calcOn = false, calcMode = 'search';
+let cRes = [], cFrom = -1, cFtoks = [], cToks = '', cShown = 0, qIdx = -1;
+const CSTEP = 30;
+
+const money = c => (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function qtyParse(s) {
+  if (s == null) return NaN;
+  const t = toAscii(String(s)).replace(/[٫،]/g, '.').replace(/,/g, '.').replace(/[^\d.]/g, '');
+  if (!t) return NaN;
+  const n = parseFloat(t);
+  return isFinite(n) ? n : NaN;
+}
+const qtyTxt = q => (q % 1 === 0 ? String(q) : String(+q.toFixed(3)));
+const cartCents = () => CART.reduce((s, l) => s + l.cents, 0);
+
+/* ---- فتح وقفل شاشة الحاسبة ---- */
+function showCalc(on) {
+  calcOn = on;
+  $('#lookupHead').hidden = on;
+  $('#lookupMain').hidden = on;
+  $('#calcView').hidden = !on;
+  document.body.classList.toggle('calc-on', on);
+  if (on) {
+    calcMode = 'search';
+    paintCalc();
+    setTimeout(() => { try { $('#cq').focus(); } catch (e) { } }, 60);
+  } else {
+    $('#cq').value = '';
+    cRes = []; cFrom = -1; cFtoks = []; cToks = ''; cShown = 0;
+    $('#clist').innerHTML = '';
+    $('#ccount').textContent = '';
+  }
+}
+
+function paintCalc() {
+  const inv = calcMode === 'invoice';
+  $('#calcSearch').hidden = inv;
+  $('#clist').hidden = inv;
+  $('#calcInv').hidden = !inv;
+  paintInvoice();
+}
+
+function calcSearchMode() { calcMode = 'search'; paintCalc(); setTimeout(() => { try { $('#cq').focus(); } catch (e) { } }, 40); }
+function calcInvoiceMode() { calcMode = 'invoice'; paintCalc(); }
+
+/* ---- البحث جوه الحاسبة (نفس محرك البحث) ---- */
+function csearch() {
+  const raw = $('#cq').value;
+  $('#cclr').style.display = raw ? 'block' : 'none';
+  const r = computeResults(raw);
+  cRes = r.ids; cFrom = r.fuzzyFrom; cFtoks = r.fuzzyToks; cToks = r.toks;
+  cShown = 0;
+  if (!r.q) { $('#clist').innerHTML = '<div class="empty">ابحث عن الصنف وزوّده على الفاتورة</div>'; $('#ccount').textContent = ''; return; }
+  setCountTo('#ccount', cRes.length, r.fuzzyCount);
+  $('#clist').innerHTML = '';
+  if (!cRes.length) { $('#clist').innerHTML = '<div class="empty">لا توجد نتائج</div>'; return; }
+  if (r.exactDup) $('#clist').insertAdjacentHTML('beforeend', dupBannerHtml(r.exactDup));
+  cmore();
+}
+function cmore() {
+  const L = $('#clist'); L.querySelector('.more')?.remove();
+  const end = Math.min(cShown + CSTEP, cRes.length);
+  let h = '';
+  for (let k = cShown; k < end; k++) {
+    if (k === cFrom) h += '<div class="fz">نتائج قريبة من بحثك</div>';
+    h += row(cRes[k], cFrom >= 0 && k >= cFrom ? cFtoks : cToks);
+  }
+  L.insertAdjacentHTML('beforeend', h); cShown = end;
+  if (cShown < cRes.length) {
+    L.insertAdjacentHTML('beforeend', `<button class="btn more">عرض المزيد (${(cRes.length - cShown).toLocaleString('ar-EG')})</button>`);
+    L.querySelector('.more').onclick = cmore;
+  }
+}
+function setCountTo(sel, n, fuzzyN) {
+  const el = $(sel);
+  if (n == null) { el.innerHTML = ''; return; }
+  let h = '<b>' + n.toLocaleString('ar-EG') + '</b> نتيجة';
+  if (fuzzyN) h += ' <span class="pill">منها ' + fuzzyN.toLocaleString('ar-EG') + ' قريبة من بحثك</span>';
+  el.innerHTML = h;
+}
+
+/* ---- اختيار الصنف: كمية أو وزن ---- */
+function openQty(i) {
+  const it = DB.items[i];
+  if (!it) return;
+  qIdx = i;
+  $('#qName').textContent = it[1] || '—';
+  $('#qUnit').textContent = 'سعر ' + (it[0] ? it[0] + ' · ' : '') + fmt(it[2]) + ' ج.م';
+  $('#qVal').value = '1';
+  qPreview();
+  $('#qtyDlg').showModal();
+  setTimeout(() => { try { $('#qVal').select(); } catch (e) { } }, 60);
+}
+function qNormalizeField() {
+  /* الأرقام العربية بتتقلب في العرض، فبنحولها لاتيني وهو بيكتب */
+  const el = $('#qVal');
+  const raw = el.value, conv = toAscii(raw).replace(/[٫،,]/g, '.');
+  if (conv !== raw) { const pos = conv.length; el.value = conv; try { el.setSelectionRange(pos, pos); } catch (e) { } }
+}
+function qPreview() {
+  qNormalizeField();
+  const it = DB.items[qIdx]; if (!it) return;
+  const q = qtyParse($('#qVal').value);
+  const c = (isFinite(q) && q > 0) ? Math.round(it[2] * 100 * q) : 0;
+  $('#qLine').textContent = money(c);
+}
+function qStep(d) {
+  /* الخطوة واحدة بالظبط، مفيش تقريب ولا خطوات تانية */
+  const cur = qtyParse($('#qVal').value);
+  const base = (isFinite(cur) && cur > 0) ? cur : 1;
+  const v = +(base + d).toFixed(3);
+  if (v <= 0) { qPreview(); return; }   /* مش بتنزل لصفر أو تحت */
+  $('#qVal').value = qtyTxt(v);
+  qPreview();
+}
+function addLine(i, qty) {
+  const it = DB.items[i]; if (!it) return;
+  const price = it[2];
+  if (price == null) { toast('الصنف ده من غير سعر', 2200); return; }
+  const cents = Math.round(price * 100 * qty);
+  const key = (codeNorm(it[0]) || norm(it[1])) + '|' + price;
+  const ex = CART.find(l => l.key === key);
+  if (ex) { ex.qty = +(ex.qty + qty).toFixed(3); ex.cents += cents; }
+  else CART.push({ key, name: it[1], price, qty, cents });
+  paintInvoice();
+  toast('تمت الإضافة: ' + it[1], 1100);
+}
+
+/* ---- الفاتورة ---- */
+function paintInvoice() {
+  const n = CART.length, total = cartCents();
+  const bar = $('#invBar');
+  bar.hidden = !calcOn || n === 0;
+  $('#ibTotal').textContent = money(total);
+  $('#ibCount').textContent = n.toLocaleString('ar-EG') + (n === 1 ? ' صنف' : ' أصناف');
+  $('#ibHint').textContent = calcMode === 'invoice' ? 'رجوع للبحث' : 'عرض الفاتورة';
+  const L = $('#invLines');
+  if (!n) {
+    L.innerHTML = '<div class="empty inv-empty">الفاتورة فاضية.<br>ابحث عن صنف واضغط عليه علشان تضيفه.</div>';
+    return;
+  }
+  L.innerHTML = CART.map((l, k) => `<div class="iline" data-k="${k}">
+      <div class="il-main">
+        <div class="il-name">${esc(l.name)}</div>
+        <div class="il-sub">${l.qty % 1 === 0 ? 'الكمية' : 'الوزن'} ${qtyTxt(l.qty)} · ${fmt(l.price)} ج.م</div>
+      </div>
+      <div class="il-tot">${money(l.cents)}</div>
+      <button class="il-del" data-del="${k}" aria-label="مسح السطر">×</button>
+    </div>`).join('');
+}
+
+/* ---- ربط الأحداث ---- */
+$('#calcBtn').onclick = () => showCalc(true);
+$('#calcBack').onclick = () => showCalc(false);
+$('#cq').addEventListener('input', () => { cancelAnimationFrame(csearch.f); csearch.f = requestAnimationFrame(csearch); });
+$('#cclr').onclick = () => { $('#cq').value = ''; csearch(); $('#cq').focus(); };
+$('#ccam').onclick = () => { scanUse = 'calc'; openScan(); };
+$('#clist').addEventListener('click', e => {
+  const c = e.target.closest('.code');
+  if (c) { navigator.clipboard?.writeText(c.dataset.c); toast('تم نسخ الكود'); return; }
+  const it = e.target.closest('.item');
+  if (it && it.dataset.i) openQty(+it.dataset.i);
+});
+$('#invAdd').onclick = () => calcSearchMode();
+$('#invBar').onclick = () => { calcMode === 'invoice' ? calcSearchMode() : calcInvoiceMode(); };
+$('#invLines').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (!d) return;
+  CART.splice(+d.dataset.del, 1);
+  paintInvoice();
+  toast('تم مسح السطر');
+});
+let clearArm = 0;
+$('#invClear').onclick = () => {
+  if (!CART.length) return toast('الفاتورة فاضية');
+  const b = $('#invClear');
+  if (!clearArm) {
+    clearArm = 1; b.textContent = 'متأكد؟ امسح الكل';
+    setTimeout(() => { clearArm = 0; b.textContent = 'مسح الكل'; }, 3000);
+    return;
+  }
+  clearArm = 0; b.textContent = 'مسح الكل';
+  CART.length = 0;
+  paintInvoice();
+  toast('الفاتورة اتمسحت');
+};
+
+/* ---- نافذة الكمية ---- */
+$('#qMinus').onclick = () => qStep(-1);
+$('#qPlus').onclick = () => qStep(1);
+$('#qVal').addEventListener('input', qPreview);
+$('#qWrap').addEventListener('click', () => { const el = $('#qVal'); el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) { } });
+$('#qAdd').onclick = () => {
+  const q = qtyParse($('#qVal').value);
+  if (!isFinite(q) || q <= 0) { toast('اكتب كمية أو وزن صحيح', 2200); return; }
+  addLine(qIdx, q);
+  $('#qtyDlg').close();
+  calcSearchMode();
+};
+$('#qCancel').onclick = () => $('#qtyDlg').close();
 
 </script>
 </body>
