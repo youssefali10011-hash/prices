@@ -11,10 +11,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الأسعار">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Cairo;font-style:normal;font-weight:400 800;font-display:swap;src:url(./fonts/cairo-arabic.woff2) format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:Cairo;font-style:normal;font-weight:400 800;font-display:swap;src:url(./fonts/cairo-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:Cairo;font-style:normal;font-weight:400 800;font-display:swap;src:url(./fonts/cairo-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{--bg:#f4f6f8;--card:#fff;--ink:#14202b;--mute:#6b7885;--line:#e3e8ed;--brand:#07910f;--brand2:#16b52c;--ok:#15803d;--okbg:#dcfce7;--no:#b91c1c;--nobg:#fee2e2;--hl:#fde68a;--warnbg:#fef3c7;--warnline:#f59e0b;--warnink:#78350f}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1419;--card:#17202a;--ink:#e8eef3;--mute:#8a99a6;--line:#263441;--brand:#22c33a;--brand2:#16b52c;--ok:#4ade80;--okbg:#12361f;--no:#f87171;--nobg:#3b1616;--hl:#5b4a0a;--warnbg:#422006;--warnline:#b45309;--warnink:#fde68a}}
 *{box-sizing:border-box}
@@ -158,7 +158,6 @@ html[data-theme="b"] .fz{margin-top:18px}
       <img id="logo" class="logo" alt="" hidden>
       <div><h1 id="shopName">استعلام الأسعار</h1><div class="shop-sub" id="shopSub" hidden></div><div class="meta" id="meta"></div></div>
     </div>
-    <button class="btn" id="upBtn">تحديث البيانات</button>
   </div>
   <div class="search">
     <span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.6 16.6 21 21"/></svg></span>
@@ -179,66 +178,15 @@ html[data-theme="b"] .fz{margin-top:18px}
   <div class="row"><button class="btn" id="scanClose">إغلاق</button></div>
 </dialog>
 
-<dialog id="dlg">
-  <h2>تحديث البيانات</h2>
 
-  <div id="stepPick">
-    <p class="hint">ارفع ملف الإكسيل الجديد. قبل ما ننزّل أي ملف، هنسألك تأكد إيه عمود سعر البيع وتشوف أول ٣ أصناف بعينك.</p>
-    <div class="drop" id="drop">اضغط لاختيار ملف الإكسيل أو اسحبه هنا<input type="file" id="file" accept=".xls,.xlsx,.csv" hidden></div>
-    <div class="bak" id="bakBox" hidden>
-      <div class="bakhead">النسخ المحفوظة على الجهاز ده</div>
-      <div id="bakList"></div>
-    </div>
-
-    <details class="shopset" id="shopSet">
-      <summary>اسم المحل والشعار</summary>
-      <div class="field"><label for="shopNameIn">اسم المحل</label><input id="shopNameIn" type="text" placeholder="مثال: سوبر ماركت النور" autocomplete="off"></div>
-      <div class="field"><label for="shopSubIn">الاسم بالإنجليزي (اختياري)</label><input id="shopSubIn" type="text" placeholder="Al Safi Supermarket" autocomplete="off"></div>
-      <div class="field"><label for="logoIn">الشعار (صورة من الموبايل)</label><input id="logoIn" type="file" accept="image/*"></div>
-      <div class="logoprev"><img id="logoPrev" alt="" hidden><span id="logoPrevTxt">مفيش شعار — هيظهر الاسم لوحده</span></div>
-      <div class="row"><button class="btn primary" id="shopSave">حفظ</button><button class="btn" id="logoClear">مسح الشعار</button></div>
-      <div class="msg" id="shopMsg" hidden></div>
-      <p class="hint">الحفظ بيخلّي الاسم والشعار يظهروا على الجهاز ده على طول، ويفضلوا حتى بعد تحديث الأسعار. علشان يظهروا على كل الأجهزة وتكون هي أيقونة التطبيق على الشاشة الرئيسية، نزّل الملفين دول وارفعهم على GitHub بدل القديمين:</p>
-      <div class="row"><button class="btn" id="dlShop">تنزيل shop.json</button><button class="btn" id="dlIcon">تنزيل أيقونة التطبيق</button></div>
-    </details>
-    <div class="msg" id="umsg"></div>
-    <div class="row"><button class="btn" id="cancel">إغلاق</button></div>
-  </div>
-
-  <div id="stepReview" hidden>
-    <p class="hint" id="rvFile"></p>
-    <div class="field"><label for="selCode">كود الصنف</label><select id="selCode"></select></div>
-    <div class="field"><label for="selName">اسم الصنف</label><select id="selName"></select></div>
-    <div class="field"><label for="selPrice">سعر البيع اللي هيظهر للناس</label><select id="selPrice"></select></div>
-    <div class="warn" id="warnBox" hidden></div>
-    <label class="chk" id="chkBox" hidden><input type="checkbox" id="chkOk"> <span>أنا شفت الأرقام اللي تحت ومتأكد إن العمود ده هو سعر البيع.</span></label>
-    <div class="warn" id="errBox" hidden style="background:var(--nobg);border-color:var(--no);color:var(--no);font-weight:700"></div>
-    <table class="prev"><thead><tr><th>الكود</th><th>الاسم</th><th>السعر</th></tr></thead><tbody id="prevBody"></tbody></table>
-    <div class="msg" id="rvMsg"></div>
-    <div class="row">
-      <button class="btn primary" id="apply" disabled>تنزيل data.json</button>
-      <button class="btn" id="back">ملف تاني</button>
-      <button class="btn" id="cancel2">إغلاق</button>
-    </div>
-    <details class="howto">
-      <summary>إزاي أرفع الملف على GitHub؟</summary>
-      <ol>
-        <li>افتح مستودع الموقع على GitHub واضغط <bdi dir="ltr">Add file</bdi> ثم <bdi dir="ltr">Upload files</bdi>.</li>
-        <li>اختار ملف <bdi dir="ltr">data.json</bdi> اللي نزّلته دلوقتي.</li>
-        <li>اضغط <bdi dir="ltr">Commit changes</bdi>. الأسعار الجديدة تظهر على كل الأجهزة خلال دقيقتين.</li>
-      </ol>
-      <p>لو غلطت، ارجع لنفس الشاشة ونزّل النسخة السابقة وارفعها بدالها.</p>
-    </details>
-  </div>
-</dialog>
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <script>
 /* ==========================================================================
-   اسم المحل والشعار: بيتظبطوا من زرار «تحديث البيانات» ← «اسم المحل والشعار».
-   مش محتاج تعدّل أي كود. لو مفيش اسم، هيظهر «استعلام الأسعار».
+   اسم المحل والشعار بيقروا من ملف shop.json اللي جانب الصفحة.
+   لو مفيش اسم، هيظهر «استعلام الأسعار»، ولو مفيش شعار مفيش صورة مكسورة.
    ========================================================================== */
 
 /* ---------- theme (a = today's look, b = cards) ---------- */
@@ -246,7 +194,7 @@ html[data-theme="b"] .fz{margin-top:18px}
 
 const $ = s => document.querySelector(s);
 let DB = null, IDX = [], VOC = [], FUZZ_FROM = -1, FUZZ_TOKS = [], DUPG = new Map(),
-    pending = null, shown = 0, lastRes = [], cur = null, exactDup = null;
+    shown = 0, lastRes = [], exactDup = null;
 const PAGE = 60;
 const AR = '٠١٢٣٤٥٦٧٨٩', FA = '۰۱۲۳۴۵۶۷۸۹';
 
@@ -542,252 +490,8 @@ async function rememberVersion(db) {
   await idb.set('current', { updated: db.updated, items: db.items });
 }
 
-/* ---------- reading the uploaded file ---------- */
-function csvParse(t) {
-  const rows = []; let row = [], cur = '', q = false;
-  for (let i = 0; i < t.length; i++) {
-    const ch = t[i];
-    if (q) { if (ch === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
-    else if (ch === '"') q = true;
-    else if (ch === ',' || ch === ';') { row.push(cur); cur = ''; }
-    else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
-    else if (ch !== '\r') cur += ch;
-  }
-  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
-  return rows;
-}
-async function readSheet(f) {
-  const nm = (f.name || '').toLowerCase();
-  if (nm.endsWith('.csv')) {
-    const buf = await f.arrayBuffer();
-    let txt = new TextDecoder('utf-8').decode(buf);
-    if (txt.includes('\ufffd')) { try { txt = new TextDecoder('windows-1256').decode(buf); } catch (e) { } }
-    const rows = csvParse(txt);
-    return { raw: rows, txt: rows, sheet: f.name };
-  }
-  if (typeof XLSX === 'undefined') throw new Error('مكتبة قراءة الإكسيل مش محمّلة. تحتاج إنترنت أول مرة، أو احفظ الملف CSV.');
-  const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
-  const ws = wb.Sheets[wb.SheetNames[0]];
-  const raw = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
-  const txt = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: null, blankrows: true });
-  return { raw, txt, sheet: wb.SheetNames[0] };
-}
-
-/* ---------- analysing columns ---------- */
-function analyze(data) {
-  const { raw, txt } = data;
-  let h = -1;
-  for (let i = 0; i < Math.min(raw.length, 20); i++) {
-    const hd = (txt[i] || raw[i] || []).map(v => norm(v));
-    const hasCode = hd.some(x => x.includes('كود') || x.includes('باركود') || x.includes('code') || x.includes('barcode'));
-    const hasName = hd.some(x => x.includes('صنف') || x.includes('اسم') || x.includes('name') || x.includes('بيان'));
-    if (hasCode && hasName) { h = i; break; }
-  }
-  if (h < 0) throw new Error('مش لاقي صف العناوين. الملف لازم يكون فيه عمود «كود» وعمود «اسم» أو «صنف» زي ملفك الأصلي.');
-  const headers = (txt[h] || raw[h] || []).map(v => String(v == null ? '' : v).trim());
-  const width = Math.max(headers.length, ...raw.map(r => (r ? r.length : 0)));
-  const rows = [];
-  for (let i = h + 1; i < raw.length; i++) { const r = raw[i]; if (r && r.some(v => v != null && String(v).trim() !== '')) rows.push(i); }
-  if (!rows.length) throw new Error('الملف مفيهوش بيانات تحت العناوين.');
-
-  const ratio = [], empty = [], allSame = [], intSmall = [];
-  for (let c = 0; c < width; c++) {
-    let n = 0, tot = 0, blanks = 0, first = null, same = true, ints = true, mx = 0;
-    for (const i of rows) {
-      const v = raw[i] ? raw[i][c] : null;
-      if (v == null || String(v).trim() === '') { blanks++; continue; }
-      tot++;
-      const x = num(v);
-      if (x != null) { n++; if (first === null) first = x; if (x !== first) same = false; if (x % 1 !== 0) ints = false; if (x > mx) mx = x; }
-      else { ints = false; }
-    }
-    ratio[c] = tot ? n / tot : 0;
-    empty[c] = rows.length ? blanks / rows.length : 0;
-    allSame[c] = tot > 3 && n > 3 && same;
-    intSmall[c] = n > 3 && ints && mx <= 400;
-  }
-  const isCode = x => x.includes('كود') || x.includes('باركود') || x.includes('code') || x.includes('barcode');
-  const isName = x => !isCode(x) && (x.includes('صنف') || x.includes('اسم') || x.includes('name') || x.includes('بيان'));
-  const isCost = x => /شراء|تكلفه|تكلفة|جمل[هة]/.test(x);
-  const isSell = x => /بيع|مستهلك|قطاع|جمهور/.test(x);
-  const isStock = x => /رصيد|مخزون|كميه|كمية|عدد/.test(x);
-  const idx = (pred, excl) => { for (let c = 0; c < width; c++) { if (excl && excl.includes(c)) continue; if (pred(norm(headers[c] || ''))) return c; } return -1; };
-  const code = idx(isCode), name = idx(isName, [code]);
-  /* الأعمدة اللي اسمها بيفهم منه إنه سعر */
-  const priceish = [];
-  for (let c = 0; c < width; c++) if (/بيع|مستهلك|سعر|قطاع|جمهور|قيمه|قيمة|price/.test(norm(headers[c] || ''))) priceish.push(c);
-  const sellCands = priceish.filter(c => !isCost(norm(headers[c] || '')));
-  if (!sellCands.length) {
-    if (priceish.length) throw new Error('الملف فيه عمود «' + (headers[priceish[0]] || '') + '» بس، وده سعر شراء أو تكلفة. مفيش عمود سعر بيع في الملف، ومش هنشر أسعار الشراء. راجع الملف وجرّب تاني.');
-    throw new Error('مفيش عمود سعر في الملف. لازم يكون فيه عمود زي «آخر سعر بيع» أو «السعر» أو «سعر المستهلك».');
-  }
-  const price = sellCands.find(c => /بيع|مستهلك|قطاع|جمهور/.test(norm(headers[c] || ''))) ?? sellCands[0];
-  const stock = idx(isStock), buy = idx(isCost), unit = idx(x => x.includes('وحد')), group = idx(x => x.includes('مجمو'));
-  return { headers, width, rows, ratio, empty, allSame, intSmall, code, name, price, stock, buy, unit, group, headerRow: h, data };
-}
-const rawAt = (i, c) => (cur.data.raw[i] ? cur.data.raw[i][c] : null);
-const txtAt = (i, c) => (cur.data.txt[i] ? cur.data.txt[i][c] : null);
-
-/* ---------- review + validate ---------- */
-const msg = (t, k = '', el = '#umsg') => { const e = $(el); e.textContent = t || ''; e.className = 'msg ' + k; e.hidden = !t; };
-function fillSelects(a) {
-  const opts = a.headers.map((h, i) => `<option value="${i}">${esc(h || 'عمود ' + (i + 1))}${a.ratio[i] >= 0.8 ? ' — أرقام' : ''}</option>`).join('') + (a.width > a.headers.length ? Array.from({ length: a.width - a.headers.length }, (_, k) => { const i = a.headers.length + k; return `<option value="${i}">عمود ${i + 1}${a.ratio[i] >= 0.8 ? ' — أرقام' : ''}</option>`; }).join('') : '');
-  for (const s of ['#selCode', '#selName', '#selPrice']) $(s).innerHTML = opts;
-  if (a.code >= 0) $('#selCode').value = a.code;
-  if (a.name >= 0) $('#selName').value = a.name;
-  if (a.price >= 0) $('#selPrice').value = a.price;
-}
-function validate() {
-  const a = cur, c = +$('#selCode').value, n = +$('#selName').value, p = +$('#selPrice').value;
-  const errs = [], warns = []; let needCheck = false;
-  const hdr = a.headers[p] || ('عمود ' + (p + 1)), nh = norm(hdr);
-  if (c === n || c === p || n === p) errs.push('اختار عمود مختلف لكل خانة: الكود والاسم والسعر.');
-  if (a.ratio[p] < 0.7) errs.push('العمود «' + hdr + '» مفيهوش أرقام كفاية (' + Math.round(a.ratio[p] * 100) + '%). اختار عمود السعر الصح.');
-  const cost = /شراء|تكلفه|تكلفة|جمل[هة]/.test(nh), stockH = /رصيد|مخزون|كميه|كمية|عدد/.test(nh);
-  if (cost) { needCheck = true; warns.push('العمود «' + hdr + '» شكله سعر شراء أو تكلفة، مش سعر بيع. لو نزّلته، أسعار الشراء بتاعتك هتظهر للناس على الموقع.'); }
-  if (stockH) { needCheck = true; warns.push('العمود «' + hdr + '» شكله رصيد أو كمية، مش سعر. لو نزّلته هتظهر أرقام المخزون كأسعار.'); }
-  if (!cost && !stockH && a.intSmall[p]) { needCheck = true; warns.push('أرقام العمود «' + hdr + '» كلها أعداد صحيحة صغيرة، وده شكل مخزون مش أسعار. راجع الجدول اللي تحت.'); }
-  if (a.empty[p] > 0.2) warns.push('حوالي ' + Math.round(a.empty[p] * 100) + '% من الصفوف مفيهاش سعر في العمود ده، وهتظهر «—».');
-  if (a.allSame[p]) warns.push('كل الأسعار في العمود ده نفس الرقم — اتأكد إنك مش واخد عمود غلط.');
-  return { errs, warns, needCheck, c, n, p };
-}
-function preview() {
-  const v = validate(), body = $('#prevBody');
-  body.innerHTML = '';
-  for (const i of cur.rows.slice(0, 3)) {
-    const cd = codeText(rawAt(i, v.c), txtAt(i, v.c));
-    const nm = String((txtAt(i, v.n) ?? rawAt(i, v.n) ?? '')).replace(/\s+/g, ' ').trim();
-    const pv = num(rawAt(i, v.p) ?? txtAt(i, v.p));
-    body.insertAdjacentHTML('beforeend', `<tr><td class="code">${esc(cd || '—')}</td><td>${esc(nm || '—')}</td><td><b>${pv == null ? '—' : fmt(pv)}</b></td></tr>`);
-  }
-}
-function refreshReview() {
-  if (!cur) return;
-  const v = validate();
-  const wb = $('#warnBox'), eb = $('#errBox'), cb = $('#chkBox'), ap = $('#apply');
-  if (v.warns.length) { wb.hidden = false; wb.className = 'warn' + (v.needCheck ? ' red' : ''); wb.innerHTML = v.warns.map(t => '⚠️ ' + esc(t)).join('<br>'); }
-  else wb.hidden = true;
-  if (v.errs.length) { eb.hidden = false; eb.innerHTML = v.errs.map(t => esc(t)).join('<br>'); }
-  else eb.hidden = true;
-  cb.hidden = !v.needCheck;
-  if (!v.needCheck) $('#chkOk').checked = false;
-  ap.disabled = v.errs.length > 0 || (v.needCheck && !$('#chkOk').checked);
-  preview();
-}
-['#selCode', '#selName', '#selPrice'].forEach(s => $(s).addEventListener('change', refreshReview));
-$('#chkOk').addEventListener('change', refreshReview);
-
-/* ---------- build the new data ---------- */
-function buildItems() {
-  const v = validate(), a = cur, items = [];
-  let noPrice = 0, noCode = 0;
-  for (const i of a.rows) {
-    const cd = codeText(rawAt(i, v.c), txtAt(i, v.c));
-    const nm = String((txtAt(i, v.n) ?? rawAt(i, v.n) ?? '')).replace(/\s+/g, ' ').trim();
-    if (!cd && !nm) continue;
-    const pv = num(rawAt(i, v.p) ?? txtAt(i, v.p));
-    if (pv == null) noPrice++;
-    if (!cd) noCode++;
-    items.push([
-      cd, nm, pv,
-      a.stock >= 0 ? num(rawAt(i, a.stock)) : null,
-      a.unit >= 0 ? String(txtAt(i, a.unit) ?? '') : null,
-      a.group >= 0 ? String(txtAt(i, a.group) ?? '') : null,
-      a.buy >= 0 ? num(rawAt(i, a.buy)) : null
-    ]);
-  }
-  return { updated: new Date().toISOString(), items };
-}
-function download(obj, filename) {
-  const blob = new Blob([JSON.stringify(obj)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-
-/* ---------- dialog wiring ---------- */
-const dlg = $('#dlg');
-function showStep(which) {
-  $('#stepPick').hidden = which !== 'pick';
-  $('#stepReview').hidden = which !== 'review';
-}
-async function renderBackups() {
-  const box = $('#bakBox'), list = $('#bakList');
-  const backups = (await idb.get('backups')) || [];
-  const curSaved = await idb.get('current');
-  const rows = [];
-  if (curSaved && curSaved.items && curSaved.items.length) {
-    rows.push(`<div class="bakrow"><div><span class="t">النسخة الحالية</span><span class="n">${curSaved.items.length.toLocaleString('ar-EG')} صنف${curSaved.updated ? ' · ' + new Date(curSaved.updated).toLocaleDateString('ar-EG', { dateStyle: 'medium' }) : ''}</span></div><button class="btn" data-cur="1">تنزيل</button></div>`);
-  }
-  backups.forEach((b, i) => {
-    rows.push(`<div class="bakrow"><div><span class="t">نسخة سابقة</span><span class="n">${(b.count || 0).toLocaleString('ar-EG')} صنف · ${new Date(b.updated || b.savedAt).toLocaleDateString('ar-EG', { dateStyle: 'medium' })}</span></div><button class="btn" data-bak="${i}">تنزيل</button></div>`);
-  });
-  if (!rows.length) { box.hidden = true; return; }
-  box.hidden = false;
-  list.innerHTML = rows.join('');
-  list.querySelectorAll('[data-cur]').forEach(b => b.onclick = async () => {
-    const c = await idb.get('current');
-    if (!c) return toast('مفيش نسخة محفوظة');
-    download({ updated: c.updated, items: c.items }, 'data.json');
-    toast('تم تنزيل النسخة الحالية');
-  });
-  list.querySelectorAll('[data-bak]').forEach(b => b.onclick = () => {
-    const bk = backups[+b.dataset.bak];
-    if (!bk) return;
-    download(bk.data, 'data.json');
-    toast('تم تنزيل النسخة السابقة — ارفعها على GitHub بدل الحالية');
-  });
-}
-$('#upBtn').onclick = async () => {
-  cur = null; pending = null; showStep('pick'); msg('');
-  $('#file').value = '';
-  dlg.showModal();
-  if (DB && DB.items && DB.items.length) rememberVersion(DB);
-  renderBackups();
-};
-$('#cancel').onclick = () => dlg.close();
-$('#cancel2').onclick = () => dlg.close();
-$('#back').onclick = () => { cur = null; $('#file').value = ''; msg(''); showStep('pick'); };
-$('#drop').onclick = () => $('#file').click();
-['dragover', 'dragenter'].forEach(e => $('#drop').addEventListener(e, ev => { ev.preventDefault(); $('#drop').classList.add('over'); }));
-['dragleave', 'drop'].forEach(e => $('#drop').addEventListener(e, ev => { ev.preventDefault(); $('#drop').classList.remove('over'); }));
-$('#drop').addEventListener('drop', ev => handleFile(ev.dataTransfer.files[0]));
-$('#file').onchange = e => handleFile(e.target.files[0]);
-
-async function handleFile(f) {
-  if (!f) return;
-  msg('جاري قراءة الملف...');
-  try {
-    const data = await readSheet(f);
-    cur = analyze(data);
-    fillSelects(cur);
-    msg('', '', '#rvMsg');
-    $('#rvFile').textContent = 'الملف: ' + f.name + ' · ' + cur.rows.length.toLocaleString('ar-EG') + ' صنف · العناوين في السطر ' + (cur.headerRow + 1);
-    showStep('review');
-    refreshReview();
-    msg('');
-  } catch (e) {
-    cur = null; msg(e.message || 'تعذّر قراءة الملف', 'err');
-  }
-}
-$('#apply').onclick = () => {
-  if (!cur) return;
-  const v = validate();
-  if (v.errs.length || (v.needCheck && !$('#chkOk').checked)) return;
-  const data = buildItems();
-  pending = data;
-  download(data, 'data.json');
-  const codes = new Set(data.items.map(x => codeNorm(x[0])).filter(Boolean)).size;
-  const noPrice = data.items.filter(x => x[2] == null).length;
-  msg(`تم تنزيل data.json فيه ${data.items.length.toLocaleString('ar-EG')} صنف. ارفعه على GitHub بدل الملف القديم.` +
-    (noPrice ? ` فيه ${noPrice.toLocaleString('ar-EG')} صنف من غير سعر (هيظهر «—»).` : ''), 'ok', '#rvMsg');
-  toast('تم تنزيل data.json — ارفعه على GitHub');
-};
-
-/* ---------- shop name + logo ---------- */
+/* ---------- اسم المحل والشعار (بيتقرا من shop.json) ---------- */
 const shopState = { name: '', sub: '', logo: '' };
-let logoPick;   /* undefined = زي ما هو، '' = اتمسح، dataURL = صورة جديدة */
 function applyShop() {
   const n = (shopState.name || '').trim();
   $('#shopName').textContent = n || 'استعلام الأسعار';
@@ -805,11 +509,6 @@ function applyShop() {
     }
   } else { img.hidden = true; img.removeAttribute('src'); }
 }
-function setPrev(src) {
-  const p = $('#logoPrev'), t = $('#logoPrevTxt');
-  if (src) { p.src = src; p.hidden = false; t.hidden = true; }
-  else { p.hidden = true; p.removeAttribute('src'); t.hidden = false; }
-}
 async function loadShop() {
   let s = await idb.get('shop');
   if (!s || (!s.name && !s.logo)) {
@@ -819,81 +518,8 @@ async function loadShop() {
     } catch (e) { }
   }
   if (s) { shopState.name = s.name || ''; shopState.sub = s.sub || ''; shopState.logo = s.logo || ''; }
-  $('#shopNameIn').value = shopState.name;
-  $('#shopSubIn').value = shopState.sub;
-  setPrev(shopState.logo);
   applyShop();
 }
-function imageToDataURL(file, max) {
-  return new Promise((res, rej) => {
-    const im = new Image();
-    const url = URL.createObjectURL(file);
-    im.onload = () => {
-      const sc = Math.min(1, max / Math.max(im.width, im.height));
-      const w = Math.max(1, Math.round(im.width * sc)), h = Math.max(1, Math.round(im.height * sc));
-      const c = document.createElement('canvas'); c.width = w; c.height = h;
-      c.getContext('2d').drawImage(im, 0, 0, w, h);
-      URL.revokeObjectURL(url);
-      try { res(c.toDataURL('image/png')); } catch (e) { rej(e); }
-    };
-    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
-    im.src = url;
-  });
-}
-function squareIcon(dataURL) {
-  return new Promise((res, rej) => {
-    const im = new Image();
-    im.onload = () => {
-      const S = 512, pad = Math.round(S * 0.15);
-      const c = document.createElement('canvas'); c.width = S; c.height = S;
-      const x = c.getContext('2d');
-      x.fillStyle = '#ffffff'; x.fillRect(0, 0, S, S);
-      const box = S - pad * 2, sc = Math.min(box / im.width, box / im.height);
-      const w = im.width * sc, h = im.height * sc;
-      x.drawImage(im, (S - w) / 2, (S - h) / 2, w, h);
-      c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png');
-    };
-    im.onerror = () => rej(new Error('image'));
-    im.src = dataURL;
-  });
-}
-const msgShop = (t, k = '') => { const e = $('#shopMsg'); e.textContent = t || ''; e.className = 'msg ' + k; e.hidden = !t; };
-$('#logoIn').onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  msgShop('جاري تجهيز الصورة...');
-  try { logoPick = await imageToDataURL(f, 512); setPrev(logoPick); msgShop(''); }
-  catch (err) { logoPick = undefined; msgShop('مش عارف أقرا الصورة دي. جرّب صورة تانية PNG أو JPG.', 'err'); }
-};
-$('#logoClear').onclick = () => { logoPick = ''; $('#logoIn').value = ''; setPrev(''); msgShop('الشعار هيتشال بعد ما تضغط «حفظ».'); };
-$('#shopSave').onclick = async () => {
-  const name = $('#shopNameIn').value.trim();
-  const sub = $('#shopSubIn').value.trim();
-  const logo = logoPick === undefined ? shopState.logo : logoPick;
-  shopState.name = name; shopState.sub = sub; shopState.logo = logo;
-  const ok = await idb.set('shop', { name, sub, logo });
-  logoPick = undefined;
-  applyShop();
-  msgShop(ok ? 'تم الحفظ على الجهاز ده. علشان يظهر على كل الأجهزة، نزّل shop.json وأيقونة التطبيق وارفعهم على GitHub.' : 'المتصفح مش سامح بالحفظ على الجهاز ده. نزّل الملفين وارفعهم على GitHub.', ok ? 'ok' : 'err');
-};
-$('#dlShop').onclick = () => {
-  const logo = logoPick === undefined ? shopState.logo : logoPick;
-  const name = $('#shopNameIn').value.trim();
-  const sub = $('#shopSubIn').value.trim();
-  download({ name, sub, logo }, 'shop.json');
-  toast('تم تنزيل shop.json');
-};
-$('#dlIcon').onclick = async () => {
-  const logo = logoPick === undefined ? shopState.logo : logoPick;
-  if (!logo) return toast('مفيش شعار محدد — اختار صورة الأول', 2500);
-  try {
-    const blob = await squareIcon(logo);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'icon-512.png';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast('تم تنزيل icon-512.png — ارفعه في فولدر icons');
-  } catch (e) { toast('تعذّر تجهيز الأيقونة'); }
-};
 
 /* ---------- offline chip + service worker ---------- */
 let offlineSeen = false;
