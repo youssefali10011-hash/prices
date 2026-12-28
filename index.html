@@ -882,6 +882,9 @@ $('#invClear').onclick = () => {
 
 
 /* ---- الفاتورة المطبوعة ---- */
+/* الشعار الأسود (1-بت) مدمج في الصفحة كـ data URI: الطباعة مش بتستنى أي طلب، وشغال أوفلاين */
+const LOGO_PRINT = 'data:image/png;base64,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';
+
 const pad2 = n => String(n).padStart(2, '0');
 function receiptWhen() {
   const d = new Date();
@@ -900,7 +903,7 @@ function receiptHTML() {
       <div class="rc-ln"><span class="rc-qp">${qtyTxt(l.qty)} × ${money(Math.round(l.price * 100))}</span><span class="rc-lt">${money(l.cents)}</span></div>
     </div>`).join('');
   return `<div class="rc-hd">
-      <img src="./icons/logo-1bit.png" alt="">
+      <img src="${LOGO_PRINT}" alt="" decoding="sync">
       <div class="rc-shop">${esc(shop)}</div>
       <div class="rc-sub">${esc(sub).toUpperCase()}</div>
     </div>
@@ -925,7 +928,14 @@ function printInvoice() {
   const done = () => { if (cleared) return; cleared = true; sheet.innerHTML = ''; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
   setTimeout(done, 60000);
-  try { window.print(); } catch (e) { toast('الطابعة مش متاحة', 2400); done(); }
+  const go = () => { try { window.print(); } catch (e) { toast('الطابعة مش متاحة', 2400); done(); } };
+  const img = sheet.querySelector('img');
+  /* الشعار لازم يكون جاهز قبل ما شاشة الطباعة تتصور */
+  if (img && !img.complete) {
+    const ready = () => go();
+    if (img.decode) img.decode().then(ready, ready);
+    else { img.onload = ready; img.onerror = ready; setTimeout(ready, 1500); }
+  } else go();
 }
 $('#ibPrint').onclick = e => { e.stopPropagation(); printInvoice(); };
 
