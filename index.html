@@ -1,10 +1,90 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="b">
+<html lang="ar" dir="rtl" data-theme="b" data-gate="pending">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>استعلام الأسعار</title>
 <meta name="theme-color" content="#05930d">
+<style>
+/* ==========================================================
+   مفتاح الموقع — بيقفل الموقع مؤقتًا ويفتحه بمفتاح
+   الشكل بيتطابق مع شكل الموقع، ومفيش أي حاجة من التطبيق بتظهر
+   وهو مقفول.
+   ========================================================== */
+
+html[data-gate="pending"] body > *:not(#safiGate),
+html[data-gate="closed"] body > *:not(#safiGate) { display: none !important; }
+
+#safiGate {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  background: #eef2f6;
+  font-family: Cairo, Tahoma, "Segoe UI", sans-serif;
+  direction: rtl;
+  color: #14202b;
+}
+html[data-gate="pending"] #safiGate,
+html[data-gate="closed"] #safiGate { display: flex; }
+html[data-gate="open"] #safiGate { display: none !important; }
+
+@media (prefers-color-scheme: dark) {
+  #safiGate { background: #0b1116; color: #e8eef3; }
+}
+
+.sg-card {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  border-radius: 22px;
+  padding: 26px 20px 22px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(16, 32, 40, .06), 0 18px 40px rgba(16, 32, 40, .12);
+}
+@media (prefers-color-scheme: dark) {
+  .sg-card { background: #141c24; box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+}
+
+.sg-logo { width: 64px; height: 64px; border-radius: 50%; object-fit: contain; display: block; margin: 0 auto 14px; }
+.sg-ico {
+  width: 68px; height: 68px; border-radius: 50%;
+  background: #fef3c7; border: 2px solid #fde68a;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px; font-size: 30px; line-height: 1;
+}
+.sg-ico svg { width: 30px; height: 30px; stroke: #b45309; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+
+#safiGate h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.2px; }
+#safiGate p { margin: 10px 0 0; font-size: 14px; line-height: 1.75; color: #6b7885; font-weight: 600; }
+@media (prefers-color-scheme: dark) { #safiGate p { color: #8a99a6; } }
+
+.sg-shop { font-size: 12px; font-weight: 800; color: #07910f; letter-spacing: .5px; margin-bottom: 4px; }
+
+.sg-btn:active { transform: scale(.99); }
+
+.sg-spin {
+  width: 30px; height: 30px; margin: 0 auto 6px;
+  border: 3px solid #d7f7d9; border-top-color: #07910f; border-radius: 50%;
+  animation: sgspin .9s linear infinite;
+}
+@keyframes sgspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sg-spin { animation: none; } }
+
+/* في حالة الانتظار مفيش صفحة قفل، وفي القفل مفيش سبينر */
+html[data-gate="pending"] #sgClosed { display: none; }
+html[data-gate="closed"] #sgPending { display: none; }
+
+/* الألوان دي أهم من ستايل الهيدر بتاع الموقع */
+html #safiGate h1 { color: #14202b; }
+@media (prefers-color-scheme: dark) { html #safiGate h1 { color: #e8eef3; } }
+html #safiGate .sg-shop { color: #07910f; }
+
+</style>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icons/icon-512.png">
 <link rel="icon" href="./icons/favicon.png">
@@ -233,6 +313,106 @@ body.calc-on .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
+<div id="safiGate" role="alertdialog" aria-live="polite" aria-label="حالة الموقع">
+  <div class="sg-card">
+    <div class="sg-shop">الصافي</div>
+    <div id="sgPending"><div class="sg-spin"></div></div>
+    <div id="sgClosed">
+      <div class="sg-ico"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></div>
+      <h1>الموقع متوقف مؤقتًا</h1>
+    </div>
+  </div>
+</div>
+<script>
+/* ==========================================================
+   مفتاح الموقع
+   الموقع بيسأل ملف switch.json: هل الموقع مفتوح؟
+   - مفتوح  → التطبيق بيشتغل زي ما هو.
+   - مقفول  → صفحة «الموقع متوقف مؤقتًا»، والتطبيق مش بيظهر.
+   - مقدرناش نعرف (نت مقطوع/ملف مش موجود) → مقفول كمان.
+   والمفتاح في اللينك (؟key=) بيتحفظ على الموبايل، فمش بيتكتب تاني.
+   ========================================================== */
+(function () {
+  'use strict';
+
+  var H = document.documentElement;
+  var K_LS = 'safi.key';
+  var state = null;          /* آخر switch.json اتقرأ */
+  var resolved = false;
+
+  function setGate(v) { H.setAttribute('data-gate', v); }
+
+  function sha256(s) {
+    try {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (buf) {
+        var b = new Uint8Array(buf), out = '';
+        for (var i = 0; i < b.length; i++) out += ('0' + b[i].toString(16)).slice(-2);
+        return out;
+      }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function keyOf(st) { return String((st && st.keyHash) || '').toLowerCase(); }
+  function matches(key, st) {
+    if (!key || !keyOf(st)) return Promise.resolve(false);
+    return sha256(key).then(function (h) { return !!h && h === keyOf(st); });
+  }
+
+  function remember(key) {
+    try { localStorage.setItem(K_LS, key); } catch (e) { }
+  }
+  function recall() {
+    try { return localStorage.getItem(K_LS) || ''; } catch (e) { return ''; }
+  }
+  function stripKeyFromUrl() {
+    try {
+      var u = new URL(location.href);
+      if (u.searchParams.has('key')) {
+        u.searchParams.delete('key');
+        history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+      }
+    } catch (e) { }
+  }
+
+  function open() { resolved = true; setGate('open'); window.__safiGateOpen = true; }
+  function closed() { resolved = true; setGate('closed'); window.__safiGateOpen = false; }
+
+  /* الفحص نفسه */
+  var guard = setTimeout(function () { if (!resolved) closed(); }, 3500);
+
+  var p = fetch('./switch.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('switch ' + r.status);
+      return r.json();
+    })
+    .then(function (j) {
+      state = j || {};
+      clearTimeout(guard);
+      if (state.open === true) { open(); return true; }
+      var fromUrl = '';
+      try { fromUrl = new URLSearchParams(location.search).get('key') || ''; } catch (e) { }
+      var saved = recall();
+      var candidate = fromUrl || saved;
+      if (!candidate) { closed(); return false; }
+      return matches(candidate, state).then(function (ok) {
+        if (ok) { remember(candidate); stripKeyFromUrl(); open(); return true; }
+        closed();
+        return false;
+      });
+    })
+    .catch(function () {
+      clearTimeout(guard);
+      closed();
+      return false;
+    });
+
+  window.__safiGate = p;
+  window.__safiGateState = function () { return state; };
+
+})();
+
+</script>
+
+
 <div class="notice" id="notice" hidden></div>
 <header id="lookupHead"><div class="wrap">
   <div class="top">
@@ -675,6 +855,7 @@ if ('serviceWorker' in navigator) {
 
 /* ---------- boot ---------- */
 (async () => {
+  try { if (window.__safiGate) { const ok = await window.__safiGate; if (!ok) return; } } catch (e) { return; }
   loadShop();
   if (!navigator.onLine) { offlineSeen = true; netChip(); }
   let db = null;
