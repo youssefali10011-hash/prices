@@ -1,0 +1,43 @@
+# مفتاح الموقع: زرار من الموبايل يفتح الموقع أو يقفله
+# من جوه GitHub: Actions → «مفتاح الموقع» → Run workflow → اختار فتح أو قفل → Run
+name: مفتاح الموقع
+
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: 'اختار: فتح الموقع ولا قفله'
+        required: true
+        default: 'قفل'
+        type: choice
+        options:
+          - 'قفل'
+          - 'فتح'
+
+permissions:
+  contents: write
+
+jobs:
+  flip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: اقلب المفتاح
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, datetime
+          state = "${{ inputs.state }}"
+          p = pathlib.Path('switch.json')
+          d = json.loads(p.read_text(encoding='utf-8'))
+          d['open'] = (state == 'فتح')
+          d['updated'] = datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ')
+          p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding='utf-8')
+          print('open =', d['open'])
+          PY
+      - name: احفظ التغيير
+        run: |
+          git config user.name "site-switch"
+          git config user.email "actions@users.noreply.github.com"
+          git add switch.json
+          git diff --staged --quiet || git commit -m "مفتاح الموقع: ${{ inputs.state }}"
+          git push
